@@ -139,6 +139,19 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
     {
         if (this.channel.isOpen())
         {
+            net.client.event.impl.PacketEvent event = net.client.Client.getInstance().onPacket(
+                    p_channelRead0_2_, net.client.event.impl.PacketEvent.Direction.RECEIVE);
+
+            if (event != null)
+            {
+                if (event.isCancelled())
+                {
+                    return;
+                }
+
+                p_channelRead0_2_ = event.getPacket();
+            }
+
             try
             {
                 p_channelRead0_2_.processPacket(this.packetListener);
@@ -159,6 +172,19 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
 
     public void sendPacket(Packet packetIn)
     {
+        net.client.event.impl.PacketEvent event = net.client.Client.getInstance().onPacket(
+                packetIn, net.client.event.impl.PacketEvent.Direction.SEND);
+
+        if (event != null)
+        {
+            if (event.isCancelled())
+            {
+                return;
+            }
+
+            packetIn = event.getPacket();
+        }
+
         if (this.isChannelOpen())
         {
             this.flushOutboundQueue();
@@ -181,6 +207,19 @@ public class NetworkManager extends SimpleChannelInboundHandler<Packet>
 
     public void sendPacket(Packet packetIn, GenericFutureListener <? extends Future <? super Void >> listener, GenericFutureListener <? extends Future <? super Void >> ... listeners)
     {
+        net.client.event.impl.PacketEvent event = net.client.Client.getInstance().onPacket(
+                packetIn, net.client.event.impl.PacketEvent.Direction.SEND);
+
+        if (event != null)
+        {
+            if (event.isCancelled())
+            {
+                return;
+            }
+
+            packetIn = event.getPacket();
+        }
+
         if (this.isChannelOpen())
         {
             this.flushOutboundQueue();

@@ -1014,6 +1014,11 @@ public class EntityRenderer implements IResourceManagerReloadListener
         this.lightmapUpdateNeeded = true;
     }
 
+    public void markLightmapDirty()
+    {
+        this.lightmapUpdateNeeded = true;
+    }
+
     private void updateLightmap(float partialTicks)
     {
         if (this.lightmapUpdateNeeded)
@@ -1105,7 +1110,7 @@ public class EntityRenderer implements IResourceManagerReloadListener
                         f10 = 1.0F;
                     }
 
-                    float f16 = this.mc.gameSettings.gammaSetting;
+                    float f16 = net.client.Client.getInstance().getEffectiveGamma(this.mc.gameSettings.gammaSetting);
                     float f17 = 1.0F - f8;
                     float f13 = 1.0F - f9;
                     float f14 = 1.0F - f10;

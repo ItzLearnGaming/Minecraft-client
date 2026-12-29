@@ -330,6 +330,7 @@ public class GuiIngame extends Gui
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.disableLighting();
         GlStateManager.enableAlpha();
+        net.client.Client.getInstance().onRender2D(scaledresolution, partialTicks);
     }
 
     protected void renderTooltip(ScaledResolution sr, float partialTicks)

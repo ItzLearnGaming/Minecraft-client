@@ -515,6 +515,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage
         }
 
         this.renderGlobal.makeEntityOutlineShader();
+        net.client.Client.getInstance().init();
     }
 
     private void registerMetadataSerializers()
@@ -887,11 +888,16 @@ public class Minecraft implements IThreadListener, IPlayerUsage
 
         if (guiScreenIn == null && this.theWorld == null)
         {
-            guiScreenIn = new GuiMainMenu();
+            guiScreenIn = new net.client.ui.GuiCustomMainMenu();
         }
         else if (guiScreenIn == null && this.thePlayer.getHealth() <= 0.0F)
         {
             guiScreenIn = new GuiGameOver();
+        }
+
+        if (guiScreenIn instanceof GuiMainMenu && !(guiScreenIn instanceof net.client.ui.GuiCustomMainMenu))
+        {
+            guiScreenIn = new net.client.ui.GuiCustomMainMenu();
         }
 
         if (guiScreenIn instanceof GuiMainMenu)
@@ -938,6 +944,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage
     {
         try
         {
+            net.client.Client.getInstance().shutdown();
             this.stream.shutdownStream();
             logger.info("Stopping!");
 
@@ -1590,6 +1597,8 @@ public class Minecraft implements IThreadListener, IPlayerUsage
 
     public void runTick() throws IOException
     {
+        net.client.Client.getInstance().onTick(net.client.event.impl.TickEvent.Phase.PRE);
+
         if (this.rightClickDelayTimer > 0)
         {
             --this.rightClickDelayTimer;
@@ -1692,6 +1701,11 @@ public class Minecraft implements IThreadListener, IPlayerUsage
 
                 if (Mouse.getEventButtonState())
                 {
+                    if (this.currentScreen == null)
+                    {
+                        net.client.Client.getInstance().onMouseInput(i);
+                    }
+
                     if (this.thePlayer.isSpectator() && i == 2)
                     {
                         this.ingameGUI.getSpectatorGui().func_175261_b();
@@ -1793,6 +1807,8 @@ public class Minecraft implements IThreadListener, IPlayerUsage
                     }
                     else
                     {
+                        net.client.Client.getInstance().onKeyInput(k);
+
                         if (k == 1)
                         {
                             this.displayInGameMenu();
@@ -2118,6 +2134,7 @@ public class Minecraft implements IThreadListener, IPlayerUsage
 
         this.mcProfiler.endSection();
         this.systemTime = getSystemTime();
+        net.client.Client.getInstance().onTick(net.client.event.impl.TickEvent.Phase.POST);
     }
 
     public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn)
