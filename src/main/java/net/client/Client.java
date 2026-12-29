@@ -11,6 +11,7 @@ import net.client.event.impl.TickEvent;
 import net.client.module.ModuleManager;
 import net.client.module.impl.movement.ToggleSprintModule;
 import net.client.module.impl.visuals.FullbrightModule;
+import net.client.module.impl.visuals.NoHurtCamModule;
 import net.client.ui.clickgui.GuiClickGUI;
 import net.client.ui.hud.GuiHudEditor;
 import net.client.util.CpsTracker;
@@ -42,6 +43,7 @@ public final class Client {
 
     private ConfigManager configManager;
     private FullbrightModule fullbrightModule;
+    private NoHurtCamModule noHurtCamModule;
     private ToggleSprintModule toggleSprintModule;
     private GuiClickGUI clickGui;
 
@@ -104,6 +106,7 @@ public final class Client {
 
         this.moduleManager.init();
         this.fullbrightModule = this.moduleManager.getModule(FullbrightModule.class);
+        this.noHurtCamModule = this.moduleManager.getModule(NoHurtCamModule.class);
         this.toggleSprintModule = this.moduleManager.getModule(ToggleSprintModule.class);
 
         this.configManager = new ConfigManager(NAME);
@@ -179,6 +182,17 @@ public final class Client {
             return this.fullbrightModule.getTargetGamma();
         }
         return vanillaGamma;
+    }
+
+    /**
+     * Used directly from {@code EntityRenderer.hurtCameraEffect(float)}.
+     * Returns 1.0F for vanilla shake or the configured multiplier when NoHurtCam is enabled.
+     */
+    public float getHurtCamScale() {
+        if (this.noHurtCamModule != null && this.noHurtCamModule.isToggled()) {
+            return this.noHurtCamModule.getIntensity();
+        }
+        return 1.0F;
     }
 
     public boolean shouldForceSneak() {

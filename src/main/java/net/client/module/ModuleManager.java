@@ -10,6 +10,7 @@ import net.client.module.impl.hud.FpsHudModule;
 import net.client.module.impl.hud.KeystrokesHudModule;
 import net.client.module.impl.movement.ToggleSprintModule;
 import net.client.module.impl.visuals.FullbrightModule;
+import net.client.module.impl.visuals.NoHurtCamModule;
 import net.minecraft.client.gui.ScaledResolution;
 
 /**
@@ -33,6 +34,7 @@ public final class ModuleManager {
         register(new CpsHudModule());
         register(new KeystrokesHudModule());
         register(new FullbrightModule());
+        register(new NoHurtCamModule());
 
         this.moduleArray = this.modules.toArray(new Module[this.modules.size()]);
         this.hudArray = this.hudModules.toArray(new HUDModule[this.hudModules.size()]);
